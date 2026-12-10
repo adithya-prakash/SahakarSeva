@@ -13,6 +13,7 @@ import { Pill } from "@/components/Pill";
 import { StatusStepper } from "@/components/StatusStepper";
 import { SplitBar } from "@/components/SplitBar";
 import { SOSButton } from "@/components/SOSButton";
+import { MapPlaceholder } from "@/components/MapPlaceholder";
 import { Modal } from "@/components/Modal";
 import { inr, timeOnly, dateLine } from "@/lib/formatters";
 import type { BookingView, BookingStatus } from "@/lib/types";
@@ -75,6 +76,14 @@ export function BookingDetail({
             <StatusStepper status={booking.status} />
           </div>
         </div>
+
+        {/* Live Map */}
+        <MapPlaceholder
+          etaMinutes={booking.etaMinutes}
+          height={160}
+          locality={booking.locality}
+          workerName={booking.worker.name}
+        />
 
         {/* Worker card */}
         <div className="rounded-2xl bg-white border border-ink-100 p-4 shadow-card">

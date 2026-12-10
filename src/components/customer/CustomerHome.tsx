@@ -133,7 +133,12 @@ export function CustomerHome({
               </div>
               <div className="text-[13px] text-[#9EB5A9]">with {active.worker.name}</div>
               <div className="mt-4">
-                <MapPlaceholder etaMinutes={active.etaMinutes} height={96} />
+                <MapPlaceholder
+                  etaMinutes={active.etaMinutes}
+                  height={148}
+                  locality={active.locality}
+                  workerName={active.worker.name}
+                />
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
                 <div className="text-[13px] text-[#9EB5A9]">

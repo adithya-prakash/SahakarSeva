@@ -13,6 +13,7 @@ import { Pill } from "@/components/Pill";
 import { StatusStepper } from "@/components/StatusStepper";
 import { SplitBar } from "@/components/SplitBar";
 import { Modal } from "@/components/Modal";
+import { MapPlaceholder } from "@/components/MapPlaceholder";
 import { inr, timeOnly, ago } from "@/lib/formatters";
 import type { BookingView } from "@/lib/types";
 
@@ -74,6 +75,14 @@ export function ActiveJobCard({
             <StatusStepper status={booking.status} />
           </div>
         </div>
+
+        {/* Live Map */}
+        <MapPlaceholder
+          etaMinutes={booking.etaMinutes}
+          height={160}
+          locality={booking.locality}
+          workerName={booking.worker.name}
+        />
 
         {/* Customer card */}
         <div className="rounded-2xl bg-white border border-ink-100 p-4 shadow-card">
