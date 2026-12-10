@@ -1,7 +1,5 @@
 /* FairWageFloorCard
- * The "set by [primary cooperative]" callout. Renders the floor value
- * and which society set it, plus a one-line explanation of why the
- * floor exists.
+ * Electric Citron policy callout explaining the cooperative fair-wage floor.
  */
 import { inr } from "@/lib/formatters";
 
@@ -13,20 +11,24 @@ export function FairWageFloorCard({
   society: string;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-green-700/20 bg-green-50 p-4">
+    <div className="rounded-3xl bg-citron-400 p-5 text-ink-900 shadow-card">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] font-semibold text-green-700 uppercase tracking-wider">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-forest-900">
           Fair-wage floor
         </div>
-        <div className="text-[10px] text-ink-500">per visit</div>
+        <span className="rounded-full bg-forest-900 px-2.5 py-0.5 text-[10px] font-semibold text-citron-400">
+          per visit
+        </span>
       </div>
-      <div className="mt-1 flex items-end gap-2">
-        <div className="text-[26px] font-bold text-ink-900 leading-none">{inr(floor)}</div>
-        <div className="text-[12px] text-ink-500 pb-1">minimum</div>
+      <div className="mt-2 flex items-baseline gap-2">
+        <div className="tabular-nums text-[32px] font-bold tracking-[-0.04em] text-forest-900 leading-none">
+          {inr(floor)}
+        </div>
+        <div className="text-[12px] font-medium text-forest-900/75">minimum</div>
       </div>
-      <div className="mt-2 text-[11px] text-ink-700 leading-snug">
-        Set by <span className="font-semibold text-ink-900">{society}</span> — the
-        worker's own primary cooperative society, not the platform. No bid below
+      <div className="mt-2.5 text-[12px] leading-snug text-forest-900/85">
+        Set by <span className="font-bold text-forest-900">{society}</span> — the
+        worker&apos;s own primary cooperative society, not the platform. No bid below
         this is allowed.
       </div>
     </div>

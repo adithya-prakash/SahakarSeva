@@ -1,34 +1,33 @@
 "use client";
 
 /* CustomerHome
- * The customer's landing screen. Greeting, search bar, live-booking card
- * (if any), open-job card (if any), two CTAs (Post a job, Browse all),
- * the 8-category grid, trusted workers near you, and the monthly impact
- * card.
+ * Editorial cooperative dashboard for customers: greeting + search, live
+ * booking in Deep Forest, Post-a-Job / Browse CTAs, trade categories,
+ * trusted workers, and the Citron monthly impact card.
  */
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
-import { KpiCard } from "@/components/KpiCard";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import { TRADES } from "@/lib/fairWageFloors";
-import { inr, ago } from "@/lib/formatters";
+import { inr } from "@/lib/formatters";
 import type { BookingView, WorkerCard } from "@/lib/types";
 
 const CATEGORIES = TRADES.map((skill) => ({ skill, icon: iconFor(skill) }));
 
 function iconFor(skill: string) {
-  return {
-    Electrician: "💡",
-    Plumber: "🔧",
-    Carpenter: "🪚",
-    Painter: "🖌",
-    "Domestic Help": "🧹",
-    Driver: "🚗",
-    Gardener: "🌿",
-    Cleaner: "🧽"
-  }[skill] ?? "🛠";
+  return (
+    {
+      Electrician: "💡",
+      Plumber: "🔧",
+      Carpenter: "🪚",
+      Painter: "🖌",
+      "Domestic Help": "🧹",
+      Driver: "🚗",
+      Gardener: "🌿",
+      Cleaner: "🧽"
+    }[skill] ?? "🛠"
+  );
 }
 
 export function CustomerHome({
@@ -44,7 +43,6 @@ export function CustomerHome({
   onWorker: (id: string) => void;
   onBooking: (id: string) => void;
 }) {
-  const router = useRouter();
   const [active, setActive] = useState<BookingView | null>(null);
   const [openJobsCount, setOpenJobsCount] = useState(0);
   const [trusted, setTrusted] = useState<WorkerCard[]>([]);
@@ -62,7 +60,9 @@ export function CustomerHome({
         (b) => b.status === "IN_PROGRESS" || b.status === "ACCEPTED" || b.status === "BOOKED"
       );
       setActive(live ?? null);
-      setOpenJobsCount((requests.requests as unknown[]).filter((r: any) => r.status === "PENDING").length);
+      setOpenJobsCount(
+        (requests.requests as unknown[]).filter((r: any) => r.status === "PENDING").length
+      );
       setTrusted((workers.workers as WorkerCard[]).slice(0, 3));
     })();
     return () => {
@@ -76,165 +76,212 @@ export function CustomerHome({
 
   return (
     <div className="flex-1 overflow-y-auto bg-ink-50">
-      {/* Greeting + search */}
-      <div className="px-5 pt-3 pb-2 bg-white">
-        <div className="text-[12px] text-ink-500">{greeting},</div>
-        <div className="text-[18px] font-semibold text-ink-900">{firstName} 👋</div>
-        <div className="mt-3 relative">
-          <input
-            type="text"
-            placeholder="Search a service, worker, or locality"
-            onFocus={onBrowse}
-            readOnly
-            className="w-full rounded-full bg-ink-50 border border-ink-100 pl-9 pr-3 py-2.5 text-[12px] text-ink-700 placeholder-ink-500"
-          />
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-500 text-sm">🔍</span>
+      {/* Editorial Header + Search */}
+      <div className="border-b border-ink-100 bg-white px-5 py-6 sm:px-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <div className="text-[12px] font-semibold uppercase tracking-wider text-green-700">
+              {greeting}
+            </div>
+            <h1 className="mt-1 text-[28px] font-bold tracking-[-0.035em] text-ink-900 sm:text-[34px]">
+              {firstName}, book with a nod.
+            </h1>
+          </div>
+          <div className="relative w-full md:max-w-sm">
+            <input
+              type="text"
+              placeholder="Search a service, worker, or locality"
+              onFocus={onBrowse}
+              readOnly
+              className="w-full cursor-pointer rounded-full border border-ink-200 bg-ink-50 py-2.5 pl-10 pr-4 text-[13px] text-ink-700 placeholder-ink-500 transition hover:border-ink-300"
+            />
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-500">
+              🔍
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="p-4 space-y-4">
-        {/* Live booking card */}
-        {active ? (
-          <div className="rounded-2xl bg-ink-900 text-white p-4 shadow-card">
-            <div className="flex items-center justify-between">
-              <Pill tone="orange">Live booking</Pill>
-              <Pill tone="muted" className="!bg-white/10 !text-white">
-                {active.status.replace("_", " ")}
-              </Pill>
-            </div>
-            <div className="mt-2 text-[14px] font-semibold">
-              {active.skill} · {active.locality}
-            </div>
-            <div className="text-[12px] text-ink-200">with {active.worker.name}</div>
-            <div className="mt-3">
-              <MapPlaceholder etaMinutes={active.etaMinutes} height={92} />
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <div className="text-[12px] text-ink-200">
-                Total <span className="text-white font-semibold">{inr(active.amount)}</span>
+      <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-12">
+        {/* Left Column: Live Booking + CTAs + Categories */}
+        <div className="space-y-6 lg:col-span-7">
+          {active ? (
+            <div className="rounded-3xl bg-forest-900 p-5 text-white shadow-elevated sm:p-6">
+              <div className="flex items-center justify-between">
+                <Pill tone="citron">Live booking</Pill>
+                <Pill tone="muted" className="!bg-white/10 !text-white">
+                  {active.status.replace("_", " ")}
+                </Pill>
               </div>
-              <button
-                onClick={() => onBooking(active.id)}
-                className="bg-orange-500 hover:bg-orange-400 text-white text-[12px] font-semibold rounded-full px-3 py-1.5"
-              >
-                Open
-              </button>
+              <div className="mt-3 text-[20px] font-bold tracking-[-0.02em]">
+                {active.skill} · {active.locality}
+              </div>
+              <div className="text-[13px] text-[#9EB5A9]">with {active.worker.name}</div>
+              <div className="mt-4">
+                <MapPlaceholder etaMinutes={active.etaMinutes} height={96} />
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
+                <div className="text-[13px] text-[#9EB5A9]">
+                  Total in escrow{" "}
+                  <span className="tabular-nums ml-1 text-[16px] font-bold text-white">
+                    {inr(active.amount)}
+                  </span>
+                </div>
+                <button
+                  onClick={() => onBooking(active.id)}
+                  className="rounded-full bg-citron-400 px-5 py-2 text-[13px] font-bold text-forest-900 transition hover:bg-citron-300"
+                >
+                  Open booking →
+                </button>
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {/* Open job card */}
-        {openJobsCount > 0 ? (
-          <div className="rounded-2xl border border-ink-100 bg-white p-4 shadow-card">
-            <div className="flex items-center justify-between">
-              <Pill tone="green">Open job</Pill>
-              <span className="text-[10px] text-ink-500">{openJobsCount} pending</span>
-            </div>
-            <div className="mt-2 text-[14px] font-semibold text-ink-900">
-              Your job post is live — workers can accept any time.
-            </div>
+          {/* Primary Action Cards */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               onClick={onPostJob}
-              className="mt-2 text-[12px] font-semibold text-orange-500"
+              className="rounded-3xl bg-citron-400 p-5 text-left text-ink-900 shadow-card transition hover:bg-citron-500 active:scale-[0.99]"
             >
-              View / edit →
-            </button>
-          </div>
-        ) : null}
-
-        {/* CTAs */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={onPostJob}
-            className="rounded-2xl bg-orange-500 hover:bg-orange-400 text-white p-4 text-left shadow-card active:scale-[0.99] transition"
-          >
-            <div className="text-[18px]">📝</div>
-            <div className="mt-1 text-[13px] font-semibold leading-tight">Post a job</div>
-            <div className="text-[10px] text-white/85">Workers come to you</div>
-          </button>
-          <button
-            onClick={onBrowse}
-            className="rounded-2xl bg-green-700 hover:bg-green-600 text-white p-4 text-left shadow-card active:scale-[0.99] transition"
-          >
-            <div className="text-[18px]">🔎</div>
-            <div className="mt-1 text-[13px] font-semibold leading-tight">Browse all</div>
-            <div className="text-[10px] text-white/85">Pick a verified worker</div>
-          </button>
-        </div>
-
-        {/* Categories */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-[13px] font-semibold text-ink-900">Browse by service</div>
-            <button onClick={onBrowse} className="text-[11px] text-orange-500 font-semibold">
-              See all
-            </button>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.skill}
-                onClick={onBrowse}
-                className="aspect-square rounded-2xl bg-white border border-ink-100 shadow-card flex flex-col items-center justify-center p-1.5 active:scale-95 transition"
-              >
-                <span className="text-xl">{c.icon}</span>
-                <span className="mt-1 text-[10px] text-ink-700 text-center leading-tight">
-                  {c.skill}
+              <div className="flex items-center justify-between">
+                <span className="text-xl">📝</span>
+                <span className="rounded-full bg-forest-900 px-2.5 py-0.5 text-[10px] font-bold text-citron-400">
+                  Open bid
                 </span>
-              </button>
-            ))}
-          </div>
-        </div>
+              </div>
+              <div className="mt-3 text-[17px] font-bold tracking-[-0.02em]">Post a job</div>
+              <div className="mt-0.5 text-[12px] text-forest-900/80">
+                Set your window &amp; verified workers accept
+              </div>
+            </button>
 
-        {/* Trusted workers near you */}
-        {trusted.length > 0 ? (
-          <div>
-            <div className="text-[13px] font-semibold text-ink-900 mb-2">
-              Trusted workers near you
+            <button
+              onClick={onBrowse}
+              className="rounded-3xl bg-green-700 p-5 text-left text-white shadow-card transition hover:bg-green-600 active:scale-[0.99]"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xl">🔎</span>
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                  8 trades
+                </span>
+              </div>
+              <div className="mt-3 text-[17px] font-bold tracking-[-0.02em]">Browse workers</div>
+              <div className="mt-0.5 text-[12px] text-white/80">
+                Pick a cooperative-verified specialist
+              </div>
+            </button>
+          </div>
+
+          {/* Categories */}
+          <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-card">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-[14px] font-bold tracking-[-0.01em] text-ink-900">
+                Browse by trade
+              </div>
+              <button
+                onClick={onBrowse}
+                className="text-[12px] font-semibold text-green-700 hover:underline"
+              >
+                See all →
+              </button>
             </div>
-            <div className="space-y-2">
-              {trusted.map((w) => (
+            <div className="grid grid-cols-4 gap-2.5">
+              {CATEGORIES.map((c) => (
                 <button
-                  key={w.id}
-                  onClick={() => onWorker(w.id)}
-                  className="w-full text-left rounded-2xl bg-white border border-ink-100 p-3 shadow-card flex items-center gap-3 active:scale-[0.99] transition"
+                  key={c.skill}
+                  onClick={onBrowse}
+                  className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-ink-100 bg-ink-50/70 p-2 transition hover:border-green-700/30 hover:bg-green-50 active:scale-95"
                 >
-                  <Avatar name={w.name} hue={w.avatarHue} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[13px] font-semibold text-ink-900 truncate">
-                        {w.name}
-                      </span>
-                      <Pill tone="green">✓</Pill>
-                    </div>
-                    <div className="text-[11px] text-ink-500 truncate">
-                      {w.skill} · {w.locality} · ⭐ {w.rating.toFixed(1)}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[12px] font-semibold text-ink-900">
-                      {inr(w.standardRate)}
-                    </div>
-                    <div className="text-[9px] text-ink-500">per visit</div>
-                  </div>
+                  <span className="text-2xl">{c.icon}</span>
+                  <span className="mt-1.5 text-center text-[11px] font-medium leading-tight text-ink-700">
+                    {c.skill}
+                  </span>
                 </button>
               ))}
             </div>
           </div>
-        ) : null}
+        </div>
 
-        {/* Impact card */}
-        <div className="rounded-2xl bg-green-50 border border-green-700/15 p-4">
-          <div className="text-[11px] font-semibold text-green-700 uppercase tracking-wider">
-            Your impact this month
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <div className="text-[24px] font-bold text-ink-900">₹420</div>
-            <div className="text-[11px] text-ink-700">extra paid to workers</div>
-          </div>
-          <div className="text-[11px] text-ink-700 leading-snug mt-1">
-            vs. the same bookings on a 25% commission platform. Owned by the
-            cooperatives, not by investors.
+        {/* Right Column: Open Jobs + Trusted Workers + Impact Card */}
+        <div className="space-y-6 lg:col-span-5">
+          {openJobsCount > 0 ? (
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-card">
+              <div className="flex items-center justify-between">
+                <Pill tone="green">Open job</Pill>
+                <span className="tabular-nums text-[11px] font-semibold text-ink-500">
+                  {openJobsCount} pending
+                </span>
+              </div>
+              <div className="mt-3 text-[15px] font-bold text-ink-900">
+                Your job post is live — workers can accept any time.
+              </div>
+              <button
+                onClick={onPostJob}
+                className="mt-3 text-[12px] font-semibold text-green-700 hover:underline"
+              >
+                View / post another →
+              </button>
+            </div>
+          ) : null}
+
+          {/* Trusted workers near you */}
+          {trusted.length > 0 ? (
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-card">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="text-[14px] font-bold text-ink-900">
+                  Trusted workers near you
+                </div>
+                <span className="text-[11px] font-medium text-ink-500">4-layer verified</span>
+              </div>
+              <div className="space-y-2.5">
+                {trusted.map((w) => (
+                  <button
+                    key={w.id}
+                    onClick={() => onWorker(w.id)}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-ink-100 bg-ink-50/50 p-3 text-left transition hover:border-green-700/30 hover:bg-white active:scale-[0.99]"
+                  >
+                    <Avatar name={w.name} hue={w.avatarHue} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-[13px] font-bold text-ink-900">
+                          {w.name}
+                        </span>
+                        <Pill tone="citron">✓</Pill>
+                      </div>
+                      <div className="truncate text-[11px] text-ink-500">
+                        {w.skill} · {w.locality} ·{" "}
+                        <span className="tabular-nums">⭐ {w.rating.toFixed(1)}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="tabular-nums text-[13px] font-bold text-ink-900">
+                        {inr(w.standardRate)}
+                      </div>
+                      <div className="text-[10px] text-ink-500">per visit</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Monthly Impact Card */}
+          <div className="rounded-3xl bg-citron-100 border border-citron-400 p-5 text-ink-900">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-forest-900">
+              Your cooperative impact
+            </div>
+            <div className="mt-2 flex items-baseline gap-2.5">
+              <div className="tabular-nums text-[32px] font-bold tracking-[-0.04em] text-forest-900 leading-none">
+                ₹420
+              </div>
+              <div className="text-[12px] font-medium text-forest-900/80">
+                extra paid directly to workers
+              </div>
+            </div>
+            <div className="mt-2 text-[12px] leading-snug text-forest-900/80">
+              vs. the same bookings on a 25% commission platform. Owned by the
+              cooperatives, not by investors.
+            </div>
           </div>
         </div>
       </div>

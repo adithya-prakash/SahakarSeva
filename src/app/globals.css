@@ -9,15 +9,33 @@
 html,
 body {
   min-height: 100%;
-  background: #e6eae7;
-  color: #101714;
+  background: #ffffff;
+  color: #0d1511;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .sahakar-shell {
-  background:
-    radial-gradient(120% 60% at 50% 0%, #f3f5f4 0%, #e6eae7 70%, #dde2dd 100%);
+  background: #f4f5f4;
+}
+
+.citron-sphere {
+  background: radial-gradient(
+    circle at 32% 28%,
+    #f5ff9d 0%,
+    #d8f54a 45%,
+    #b6d626 82%,
+    #8aa810 100%
+  );
+  box-shadow:
+    inset -6px -10px 18px rgba(6, 55, 34, 0.18),
+    inset 4px 6px 14px rgba(255, 255, 255, 0.65),
+    0 18px 34px -8px rgba(6, 55, 34, 0.25);
 }
 
 .auth-input {
@@ -25,11 +43,11 @@ body {
   flex: 1;
   outline: none;
   background: transparent;
-  color: #263344;
+  color: #0d1511;
   font-size: 14px;
 }
 
 .auth-input::placeholder {
-  color: #8a93a0;
+  color: #8b9690;
   opacity: 1;
 }

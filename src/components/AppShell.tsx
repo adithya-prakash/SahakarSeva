@@ -62,6 +62,7 @@ type View =
   | { kind: "home" }
   | { kind: "browse" }
   | { kind: "bookings" }
+  | { kind: "earnings" }
   | { kind: "profile" }
   | { kind: "worker"; id: string }
   | { kind: "booking"; id: string };
@@ -196,6 +197,7 @@ export function AppShell({
   function renderWorkerBody() {
     if (view.kind === "browse") return <WorkerJobs onOpen={(id) => navigateTo({ kind: "booking", id })} />;
     if (view.kind === "bookings") return <WorkerJobs onOpen={(id) => navigateTo({ kind: "booking", id })} />;
+    if (view.kind === "earnings") return <WorkerEarnings />;
     if (view.kind === "profile") {
       return (
         <WorkerProfile
@@ -236,7 +238,7 @@ export function AppShell({
               if (k === "today") setView({ kind: "home" });
               if (k === "browse") setView({ kind: "browse" });
               if (k === "bookings") setView({ kind: "bookings" });
-              if (k === "earnings") setView({ kind: "home" });
+              if (k === "earnings") setView({ kind: "earnings" });
               if (k === "profile") setView({ kind: "profile" });
               if (k === "jobs") setView({ kind: "browse" });
             }}

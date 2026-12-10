@@ -1,8 +1,5 @@
 /* Modal
- * A bottom-sheet modal for things like Book, Post-a-Job, SOS, Rate. Renders
- * inside the phone frame, with a dark backdrop that fills the phone area
- * (not the whole browser window). Drag-to-dismiss is nice-to-have, not
- * required for the demo.
+ * Elevated editorial modal sheet for Book, Post-a-Job, SOS, and Rate.
  */
 "use client";
 
@@ -32,30 +29,32 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="absolute inset-0 z-40 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-ink-900/40"
+        className="fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden
       />
-      <div className="relative w-full bg-white rounded-t-3xl shadow-xl max-h-[80%] overflow-hidden flex flex-col">
-        <div className="px-5 pt-3 pb-2 flex items-center justify-between border-b border-ink-100">
-          <div className="w-8 h-1 bg-ink-200 rounded-full mx-auto absolute left-1/2 -translate-x-1/2 top-2" />
+      <div className="relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border border-ink-100 bg-white shadow-elevated sm:max-w-lg sm:rounded-3xl">
+        <div className="relative flex items-center justify-between border-b border-ink-100 px-6 pb-3.5 pt-4">
+          <div className="mx-auto h-1 w-9 rounded-full bg-ink-200 sm:hidden absolute left-1/2 -translate-x-1/2 top-2" />
           {title ? (
-            <h3 className="text-[14px] font-semibold text-ink-900">{title}</h3>
+            <h3 className="text-[16px] font-bold tracking-[-0.02em] text-ink-900">{title}</h3>
           ) : (
             <span />
           )}
           <button
             onClick={onClose}
-            className="text-ink-500 text-[18px] leading-none"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-50 text-[14px] text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
             aria-label="Close"
           >
             ✕
           </button>
         </div>
-        <div className="px-5 py-4 overflow-y-auto">{children}</div>
-        {footer ? <div className="px-5 py-3 border-t border-ink-100 bg-ink-50">{footer}</div> : null}
+        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? (
+          <div className="border-t border-ink-100 bg-ink-50 px-6 py-4">{footer}</div>
+        ) : null}
       </div>
     </div>
   );

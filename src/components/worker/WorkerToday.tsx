@@ -1,8 +1,8 @@
 "use client";
 
 /* WorkerToday
- * Greeting + cooperative name, 4-tile KPI grid, new-job-requests feed
- * with auto-decline timer, active job card.
+ * Editorial worker dashboard: greeting + cooperative badge, 4-tile KPI grid,
+ * live job requests with auto-decline countdown, and Deep Forest active job card.
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,6 @@ import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { KpiCard } from "@/components/KpiCard";
 import { inr, ago } from "@/lib/formatters";
-import { getFloor } from "@/lib/fairWageFloors";
 import type { BookingView, EarningView, RequestView } from "@/lib/types";
 
 export function WorkerToday({
@@ -70,18 +69,19 @@ export function WorkerToday({
 
   return (
     <div className="flex-1 overflow-y-auto bg-ink-50">
-      <div className="px-5 pt-4 pb-3 bg-white">
-        <div className="text-[12px] text-ink-500">Good day,</div>
-        <div className="text-[18px] font-semibold text-ink-900">{firstName} 👋</div>
-        <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-green-700 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-green-700" />
+      <div className="border-b border-ink-100 bg-white px-5 py-6 sm:px-8">
+        <div className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-[11px] font-semibold text-green-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-green-700" />
           {cooperative}
         </div>
+        <h1 className="mt-2 text-[28px] font-bold tracking-[-0.035em] text-ink-900 sm:text-[34px]">
+          Good day, {firstName}.
+        </h1>
       </div>
 
-      <div className="p-4 space-y-4">
-        {/* KPI grid */}
-        <div className="grid grid-cols-2 gap-2">
+      <div className="space-y-6 p-5 sm:p-8">
+        {/* KPI Bento Grid */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <KpiCard
             label="Today"
             value={inr(todayEarnings)}
@@ -112,49 +112,69 @@ export function WorkerToday({
           />
         </div>
 
-        {/* New job requests */}
-        {requests.length > 0 ? (
-          <div>
-            <div className="text-[13px] font-semibold text-ink-900 mb-2">
-              New job requests
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* New job requests */}
+          <div className="lg:col-span-7">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-[14px] font-bold text-ink-900">New job requests</div>
+              <span className="tabular-nums text-[11px] font-medium text-ink-500">
+                {requests.length} open
+              </span>
             </div>
-            <div className="space-y-2">
-              {requests.map((r) => (
-                <RequestRow
-                  key={r.id}
-                  request={r}
-                  onResponded={() => router.refresh()}
-                />
-              ))}
-            </div>
+            {requests.length > 0 ? (
+              <div className="space-y-3">
+                {requests.map((r) => (
+                  <RequestRow
+                    key={r.id}
+                    request={r}
+                    onResponded={() => router.refresh()}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-ink-100 bg-white p-8 text-center text-[13px] text-ink-500 shadow-card">
+                No pending requests right now. New customer posts appear here automatically.
+              </div>
+            )}
           </div>
-        ) : null}
 
-        {/* Active job */}
-        {active ? (
-          <div>
-            <div className="text-[13px] font-semibold text-ink-900 mb-2">Active job</div>
-            <button
-              onClick={() => onBooking(active.id)}
-              className="w-full text-left rounded-2xl bg-ink-900 text-white p-4 shadow-card"
-            >
-              <div className="flex items-center justify-between">
-                <Pill tone="orange">Active</Pill>
-                <span className="text-[10px] text-ink-200">{ago(active.createdAt)}</span>
-              </div>
-              <div className="mt-2 text-[14px] font-semibold">
-                {active.skill} · {active.locality}
-              </div>
-              <div className="text-[11px] text-ink-200">with {active.customer.name}</div>
-              <div className="mt-3 flex items-center justify-between">
-                <div className="text-[11px] text-ink-200">
-                  You earn <span className="text-white font-semibold">{inr(Math.round(active.amount * 0.95))}</span>
+          {/* Active job */}
+          <div className="lg:col-span-5">
+            <div className="mb-3 text-[14px] font-bold text-ink-900">Active job</div>
+            {active ? (
+              <button
+                onClick={() => onBooking(active.id)}
+                className="w-full rounded-3xl bg-forest-900 p-5 text-left text-white shadow-elevated transition hover:bg-forest-800 sm:p-6"
+              >
+                <div className="flex items-center justify-between">
+                  <Pill tone="citron">Active</Pill>
+                  <span className="tabular-nums text-[11px] text-[#9EB5A9]">
+                    {ago(active.createdAt)}
+                  </span>
                 </div>
-                <span className="text-[11px] text-orange-400 font-semibold">Open →</span>
+                <div className="mt-3 text-[19px] font-bold tracking-[-0.02em]">
+                  {active.skill} · {active.locality}
+                </div>
+                <div className="text-[13px] text-[#9EB5A9]">with {active.customer.name}</div>
+                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                  <div className="text-[12px] text-[#9EB5A9]">
+                    You earn{" "}
+                    <span className="tabular-nums ml-1 text-[16px] font-bold text-white">
+                      {inr(Math.round(active.amount * 0.95))}
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-citron-400 px-3.5 py-1 text-[12px] font-bold text-forest-900">
+                    Open →
+                  </span>
+                </div>
+              </button>
+            ) : (
+              <div className="rounded-3xl border border-ink-100 bg-white p-8 text-center text-[13px] text-ink-500 shadow-card">
+                No active booking at the moment.
               </div>
-            </button>
+            )}
           </div>
-        ) : null}
+        </div>
       </div>
     </div>
   );
@@ -163,7 +183,9 @@ export function WorkerToday({
 function RequestRow({ request, onResponded }: { request: RequestView; onResponded: () => void }) {
   const [busy, setBusy] = useState(false);
   const createdAt = new Date(request.createdAt).getTime();
-  const [secondsLeft, setSecondsLeft] = useState(() => Math.max(0, 270 - Math.floor((Date.now() - createdAt) / 1000)));
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    Math.max(0, 270 - Math.floor((Date.now() - createdAt) / 1000))
+  );
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -188,46 +210,46 @@ function RequestRow({ request, onResponded }: { request: RequestView; onResponde
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-ink-100 p-3 shadow-card">
+    <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-center justify-between">
-        <Pill tone="orange">{request.skill}</Pill>
+        <Pill tone="citron">{request.skill}</Pill>
         <span
-          className={`text-[10px] font-mono font-semibold ${
-            expiring ? "text-danger-500" : "text-ink-500"
+          className={`tabular-nums text-[11px] font-semibold ${
+            expiring ? "text-coral-500" : "text-ink-500"
           }`}
         >
           auto-decline in {mins}:{secs.toString().padStart(2, "0")}
         </span>
       </div>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-3 flex items-center gap-3">
         <Avatar name={request.customer.name} hue={request.customer.avatarHue} />
-        <div className="flex-1">
-          <div className="text-[13px] font-semibold text-ink-900">
-            {request.customer.name}
-          </div>
-          <div className="text-[11px] text-ink-500">
+        <div className="min-w-0 flex-1">
+          <div className="text-[14px] font-bold text-ink-900">{request.customer.name}</div>
+          <div className="text-[12px] text-ink-500">
             {request.locality} · {request.window}
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[13px] font-semibold text-ink-900">{inr(request.budget)}</div>
-          <div className="text-[9px] text-ink-500">budget</div>
+          <div className="tabular-nums text-[16px] font-bold text-ink-900">
+            {inr(request.budget)}
+          </div>
+          <div className="text-[10px] text-ink-500">budget</div>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
         <button
           disabled={busy}
           onClick={() => respond("decline")}
-          className="rounded-full bg-ink-50 text-ink-700 text-[12px] font-semibold py-2 disabled:opacity-60"
+          className="rounded-full border border-ink-200 bg-white py-2 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50 disabled:opacity-60"
         >
           Decline
         </button>
         <button
           disabled={busy}
           onClick={() => respond("accept")}
-          className="rounded-full bg-green-700 text-white text-[12px] font-semibold py-2 disabled:opacity-60"
+          className="rounded-full bg-green-700 py-2 text-[12px] font-semibold text-white transition hover:bg-green-600 disabled:opacity-60"
         >
-          Accept
+          Accept job
         </button>
       </div>
     </div>

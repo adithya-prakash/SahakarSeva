@@ -1,10 +1,8 @@
 "use client";
 
 /* AppBar
- * Shows the cooperative wordmark, the current persona name, and the
- * role-switch pill. The role switch is the most distinctive UI element
- * of this app: it's how a single browser tab shows both sides of the
- * marketplace, and the demo hinges on it.
+ * Deep Forest cooperative header with the sahakar wordmark, active persona,
+ * and an Electric Citron role-switch pill.
  */
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -33,27 +31,40 @@ export function AppBar({ role, name, subtitle }: AppBarProps) {
   }
 
   return (
-    <header className="px-5 pt-3 pb-2 bg-green-900 text-white flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center font-bold text-sm">
-          SS
+    <header className="bg-forest-900 text-white border-b border-white/10">
+      <div className="mx-auto flex max-w-screen-xl items-center justify-between px-5 py-3.5 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-citron-400 text-[13px] font-extrabold tracking-[-0.04em] text-forest-900 shadow-sm">
+            SS
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[16px] font-bold tracking-[-0.03em] leading-tight">
+                SahakarSeva
+              </span>
+              <span className="hidden rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#9EB5A9] sm:inline-block">
+                {role === "customer" ? "Customer" : "Worker"}
+              </span>
+            </div>
+            <div className="text-[11px] text-[#9EB5A9] leading-tight">
+              {subtitle ? `${name} · ${subtitle}` : name}
+            </div>
+          </div>
         </div>
-        <div>
-          <div className="text-[15px] font-semibold leading-tight">SahakarSeva</div>
-          {subtitle ? (
-            <div className="text-[10px] text-green-100 leading-tight">{subtitle}</div>
-          ) : null}
-        </div>
+        <button
+          onClick={onSwitch}
+          disabled={pending}
+          className="flex items-center gap-2 rounded-full bg-citron-400 px-3.5 py-1.5 text-[12px] font-bold text-forest-900 transition hover:bg-citron-300 active:scale-[0.98] disabled:opacity-60"
+          aria-label="Switch role"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-forest-900" />
+          {pending
+            ? "Switching…"
+            : role === "customer"
+            ? "Switch to Worker"
+            : "Switch to Customer"}
+        </button>
       </div>
-      <button
-        onClick={onSwitch}
-        disabled={pending}
-        className="text-[11px] font-semibold bg-white/10 hover:bg-white/20 active:bg-white/30 transition rounded-full px-3 py-1.5 flex items-center gap-1.5 disabled:opacity-60"
-        aria-label="Switch role"
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-        {role === "customer" ? "I'm a Worker" : "I'm a Customer"}
-      </button>
     </header>
   );
 }

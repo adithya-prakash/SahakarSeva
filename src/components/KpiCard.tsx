@@ -1,6 +1,5 @@
 /* KpiCard
- * The small 2-line metric tile used on both the customer home and the
- * worker today screens.
+ * Crisp editorial metric tile with tabular numerals.
  */
 import type { ReactNode } from "react";
 
@@ -19,20 +18,25 @@ export function KpiCard({
 }) {
   const toneClass =
     tone === "green"
-      ? "bg-green-50 text-green-700"
+      ? "bg-citron-400 text-forest-900"
       : tone === "orange"
-      ? "bg-orange-100 text-orange-600"
+      ? "bg-coral-100 text-coral-600"
       : tone === "warn"
-      ? "bg-amber-50 text-amber-700"
+      ? "bg-amber-100 text-amber-800"
       : "bg-ink-50 text-ink-700";
+
   return (
-    <div className="rounded-2xl bg-white border border-ink-100 p-3 shadow-card">
-      <div className={`text-[10px] font-semibold inline-flex items-center gap-1 ${toneClass} rounded-full px-2 py-0.5`}>
+    <div className="rounded-2xl border border-ink-100 bg-white p-4 shadow-card">
+      <div
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${toneClass}`}
+      >
         {icon ? <span>{icon}</span> : null}
         {label}
       </div>
-      <div className="mt-1.5 text-[18px] font-bold text-ink-900 leading-tight">{value}</div>
-      {hint ? <div className="text-[10px] text-ink-500 mt-0.5">{hint}</div> : null}
+      <div className="tabular-nums mt-2.5 text-[24px] font-bold tracking-[-0.03em] text-ink-900 leading-none">
+        {value}
+      </div>
+      {hint ? <div className="mt-1.5 text-[11px] text-ink-500">{hint}</div> : null}
     </div>
   );
 }
