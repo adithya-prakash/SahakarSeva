@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Phone, AlertTriangle } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { StatusStepper } from "@/components/StatusStepper";
@@ -86,9 +87,10 @@ export function ActiveJobCard({
             </div>
             <a
               href={`tel:${booking.customer.phone}`}
-              className="w-10 h-10 rounded-full bg-green-700 text-white text-lg flex items-center justify-center"
+              aria-label="Call customer"
+              className="w-10 h-10 rounded-full bg-green-700 text-white flex items-center justify-center"
             >
-              📞
+              <Phone className="h-4 w-4" strokeWidth={2} />
             </a>
           </div>
         </div>
@@ -111,9 +113,12 @@ export function ActiveJobCard({
             </span>
           </div>
           {checkInOverdue ? (
-            <div className="mt-2 text-[11px] text-danger-500 font-semibold">
-              ⚠ Missed check-in. The customer will be auto-called, then the
-              safety desk, then police.
+            <div className="mt-2 flex items-start gap-1.5 text-[11px] text-danger-500 font-semibold">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={2} />
+              <span>
+                Missed check-in. The customer will be auto-called, then the
+                safety desk, then police.
+              </span>
             </div>
           ) : null}
           <button

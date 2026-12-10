@@ -5,6 +5,7 @@
  * methods, language, notifications, annual impact, Help Center, 24×7
  * cooperative helpline, About.
  */
+import { Home, CreditCard, Globe, Bell, HelpCircle, Phone, ShieldCheck, Check } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { inr } from "@/lib/formatters";
@@ -24,7 +25,10 @@ export function CustomerProfile({
           <div className="flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[16px] font-semibold text-ink-900">{customer.name}</span>
-              <Pill tone="green">✓ Verified</Pill>
+              <Pill tone="green">
+                <Check className="h-3 w-3" strokeWidth={2.5} />
+                Verified
+              </Pill>
             </div>
             <div className="text-[11px] text-ink-500">{customer.phone}</div>
           </div>
@@ -33,10 +37,10 @@ export function CustomerProfile({
 
       <div className="p-4 space-y-3">
         <Section title="Account">
-          <Row icon="🏠" label="Addresses" value={`${addresses.length} saved`} />
-          <Row icon="💳" label="Payment methods" value="UPI · Card · Cash" />
-          <Row icon="🌐" label="Language" value="English" />
-          <Row icon="🔔" label="Notifications" value="On" />
+          <Row icon={<Home className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Addresses" value={`${addresses.length} saved`} />
+          <Row icon={<CreditCard className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Payment methods" value="UPI · Card · Cash" />
+          <Row icon={<Globe className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Language" value="English" />
+          <Row icon={<Bell className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Notifications" value="On" />
         </Section>
 
         <Section title="Your impact this year">
@@ -56,9 +60,9 @@ export function CustomerProfile({
         </Section>
 
         <Section title="Support">
-          <Row icon="❓" label="Help Center" value="FAQs" />
-          <Row icon="☎" label="24×7 Cooperative Helpline" value="1800-419-2400" />
-          <Row icon="🛡" label="Safety" value="On" />
+          <Row icon={<HelpCircle className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Help Center" value="FAQs" />
+          <Row icon={<Phone className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="24×7 Cooperative Helpline" value="1800-419-2400" />
+          <Row icon={<ShieldCheck className="h-4 w-4 text-forest-900" strokeWidth={1.8} />} label="Safety" value="On" />
         </Section>
 
         <Section title="About">
@@ -92,10 +96,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ icon, label, value }: { icon: string; label: string; value: string }) {
+function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 px-4 py-3">
-      <span className="w-7 h-7 rounded-full bg-ink-50 flex items-center justify-center text-sm">
+      <span className="w-8 h-8 rounded-full bg-ink-50 flex items-center justify-center">
         {icon}
       </span>
       <span className="flex-1 text-[12px] text-ink-900">{label}</span>

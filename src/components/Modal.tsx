@@ -4,6 +4,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 export function Modal({
   open,
@@ -45,10 +46,10 @@ export function Modal({
           )}
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-50 text-[14px] text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-50 text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
             aria-label="Close"
           >
-            ✕
+            <X className="h-4 w-4" strokeWidth={2} />
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>

@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Star } from "lucide-react";
 import { Modal } from "@/components/Modal";
 
 export function RateSheet({
@@ -55,9 +56,10 @@ export function RateSheet({
             <button
               key={n}
               onClick={() => setStars(n)}
-              className={`text-3xl ${n <= stars ? "text-orange-500" : "text-ink-200"}`}
+              aria-label={`Rate ${n} stars`}
+              className={`p-1 transition ${n <= stars ? "text-orange-500" : "text-ink-200"}`}
             >
-              ★
+              <Star className={`h-7 w-7 ${n <= stars ? "fill-current" : ""}`} strokeWidth={1.8} />
             </button>
           ))}
         </div>

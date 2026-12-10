@@ -3,12 +3,14 @@
 /* BottomTabs
  * Top horizontal pill navigation shared by Customer and Worker views.
  */
+import type { ReactNode } from "react";
+
 export type TabKey = string;
 
 export type Tab = {
   key: TabKey;
   label: string;
-  icon: string;
+  icon: ReactNode;
 };
 
 export function BottomTabs({

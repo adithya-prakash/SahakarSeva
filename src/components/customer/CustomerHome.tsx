@@ -6,6 +6,20 @@
  * trusted workers, and the Citron monthly impact card.
  */
 import { useEffect, useState } from "react";
+import {
+  Zap,
+  Wrench,
+  Hammer,
+  Paintbrush,
+  Home,
+  Car,
+  Leaf,
+  Sparkles,
+  Search,
+  FilePlus2,
+  Check,
+  Star
+} from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
@@ -16,17 +30,18 @@ import type { BookingView, WorkerCard } from "@/lib/types";
 const CATEGORIES = TRADES.map((skill) => ({ skill, icon: iconFor(skill) }));
 
 function iconFor(skill: string) {
+  const cls = "h-5 w-5 text-forest-900";
   return (
     {
-      Electrician: "💡",
-      Plumber: "🔧",
-      Carpenter: "🪚",
-      Painter: "🖌",
-      "Domestic Help": "🧹",
-      Driver: "🚗",
-      Gardener: "🌿",
-      Cleaner: "🧽"
-    }[skill] ?? "🛠"
+      Electrician: <Zap className={cls} strokeWidth={1.8} />,
+      Plumber: <Wrench className={cls} strokeWidth={1.8} />,
+      Carpenter: <Hammer className={cls} strokeWidth={1.8} />,
+      Painter: <Paintbrush className={cls} strokeWidth={1.8} />,
+      "Domestic Help": <Home className={cls} strokeWidth={1.8} />,
+      Driver: <Car className={cls} strokeWidth={1.8} />,
+      Gardener: <Leaf className={cls} strokeWidth={1.8} />,
+      Cleaner: <Sparkles className={cls} strokeWidth={1.8} />
+    }[skill] ?? <Wrench className={cls} strokeWidth={1.8} />
   );
 }
 
@@ -95,8 +110,8 @@ export function CustomerHome({
               readOnly
               className="w-full cursor-pointer rounded-full border border-ink-200 bg-ink-50 py-2.5 pl-10 pr-4 text-[13px] text-ink-700 placeholder-ink-500 transition hover:border-ink-300"
             />
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-500">
-              🔍
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500">
+              <Search className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
         </div>
@@ -144,7 +159,7 @@ export function CustomerHome({
               className="rounded-3xl bg-citron-400 p-5 text-left text-ink-900 shadow-card transition hover:bg-citron-500 active:scale-[0.99]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xl">📝</span>
+                <FilePlus2 className="h-5 w-5 text-forest-900" strokeWidth={1.9} />
                 <span className="rounded-full bg-forest-900 px-2.5 py-0.5 text-[10px] font-bold text-citron-400">
                   Open bid
                 </span>
@@ -160,7 +175,7 @@ export function CustomerHome({
               className="rounded-3xl bg-green-700 p-5 text-left text-white shadow-card transition hover:bg-green-600 active:scale-[0.99]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xl">🔎</span>
+                <Search className="h-5 w-5 text-white" strokeWidth={1.9} />
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white">
                   8 trades
                 </span>
@@ -246,11 +261,14 @@ export function CustomerHome({
                         <span className="truncate text-[13px] font-bold text-ink-900">
                           {w.name}
                         </span>
-                        <Pill tone="citron">✓</Pill>
+                        <Pill tone="citron">
+                          <Check className="h-3 w-3" strokeWidth={2.5} />
+                        </Pill>
                       </div>
-                      <div className="truncate text-[11px] text-ink-500">
-                        {w.skill} · {w.locality} ·{" "}
-                        <span className="tabular-nums">⭐ {w.rating.toFixed(1)}</span>
+                      <div className="flex items-center gap-1 truncate text-[11px] text-ink-500">
+                        <span>{w.skill} · {w.locality} ·</span>
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <span className="tabular-nums">{w.rating.toFixed(1)}</span>
                       </div>
                     </div>
                     <div className="text-right">

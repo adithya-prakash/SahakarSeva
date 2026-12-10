@@ -6,6 +6,7 @@
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Clock, MapPin, Mic } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { boostsAvailable, MONTHLY_BOOST_CAP, nextResetLabel } from "@/lib/spotlight";
@@ -108,12 +109,20 @@ export function WorkerProfile({
         {/* Settings */}
         <Section title="Settings">
           <SettingRow
-            icon="🕒"
+            icon={<Clock className="h-4 w-4 text-forest-900" strokeWidth={1.8} />}
             label="Availability hours"
             value={`${worker.availabilityFrom} – ${worker.availabilityTo}`}
           />
-          <SettingRow icon="📍" label="Service radius" value={`${worker.serviceRadiusKm} km`} />
-          <SettingRow icon="🎙" label="Voice language" value={worker.voiceLanguage} />
+          <SettingRow
+            icon={<MapPin className="h-4 w-4 text-forest-900" strokeWidth={1.8} />}
+            label="Service radius"
+            value={`${worker.serviceRadiusKm} km`}
+          />
+          <SettingRow
+            icon={<Mic className="h-4 w-4 text-forest-900" strokeWidth={1.8} />}
+            label="Voice language"
+            value={worker.voiceLanguage}
+          />
         </Section>
       </div>
     </div>
@@ -152,7 +161,7 @@ function Row({ ok, label, hint }: { ok: boolean; label: string; hint: string }) 
   );
 }
 
-function SettingRow({ icon, label, value }: { icon: string; label: string; value: string }) {
+function SettingRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="px-3 py-3 flex items-center gap-3">
       <span className="w-7 h-7 rounded-full bg-ink-50 flex items-center justify-center text-sm">

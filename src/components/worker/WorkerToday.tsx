@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { IndianRupee, TrendingUp, Star, ShieldCheck } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { KpiCard } from "@/components/KpiCard";
@@ -87,28 +88,33 @@ export function WorkerToday({
             value={inr(todayEarnings)}
             hint="After 95% split"
             tone="green"
-            icon="₹"
+            icon={<IndianRupee className="h-3.5 w-3.5" strokeWidth={2.2} />}
           />
           <KpiCard
             label="This week"
             value={inr(weekEarnings)}
             hint="After 95% split"
             tone="default"
-            icon="📈"
+            icon={<TrendingUp className="h-3.5 w-3.5" strokeWidth={2.2} />}
           />
           <KpiCard
             label="Rating"
-            value={`⭐ ${rating.toFixed(1)}`}
+            value={
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                {rating.toFixed(1)}
+              </span>
+            }
             hint="Customer reviews"
             tone="default"
-            icon="★"
+            icon={<Star className="h-3.5 w-3.5" strokeWidth={2.2} />}
           />
           <KpiCard
             label="Welfare"
             value="Active"
             hint="ESIC + PM-JAY"
             tone="orange"
-            icon="🛡"
+            icon={<ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />}
           />
         </div>
 

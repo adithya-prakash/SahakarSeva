@@ -14,7 +14,7 @@ export function KpiCard({
   value: ReactNode;
   hint?: string;
   tone?: "default" | "green" | "orange" | "warn";
-  icon?: string;
+  icon?: ReactNode;
 }) {
   const toneClass =
     tone === "green"

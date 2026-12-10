@@ -5,6 +5,7 @@
  * Nod-inspired editorial layout with Deep Forest banner & responsive worker grid.
  */
 import { useEffect, useMemo, useState } from "react";
+import { Check, Search, Star, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { inr } from "@/lib/formatters";
@@ -59,8 +60,8 @@ export function CustomerBrowse({ onWorker }: { onWorker: (id: string) => void })
           </div>
           <div className="rounded-2xl bg-forest-900 px-4 py-3 text-white shadow-card lg:max-w-sm">
             <div className="flex items-center gap-2.5 text-[12px] leading-snug">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-citron-400 text-[11px] font-bold text-forest-900">
-                ✓
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-citron-400 text-forest-900">
+                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </span>
               <span>
                 <span className="font-bold text-citron-400">Open pricing:</span> workers can also
@@ -80,8 +81,8 @@ export function CustomerBrowse({ onWorker }: { onWorker: (id: string) => void })
               placeholder="Search name, skill, locality, cooperative"
               className="w-full rounded-full border border-ink-200 bg-ink-50 py-2.5 pl-10 pr-4 text-[13px] text-ink-900 placeholder-ink-500 focus:border-green-700 focus:bg-white focus:outline-none"
             />
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-500">
-              🔍
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500">
+              <Search className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -159,12 +160,17 @@ export function CustomerBrowse({ onWorker }: { onWorker: (id: string) => void })
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-[14px] font-bold text-ink-900">{w.name}</span>
-                  <Pill tone="citron">✓</Pill>
+                  <Pill tone="citron">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </Pill>
                 </div>
-                <div className="truncate text-[12px] text-ink-500">
-                  {w.skill} · {w.locality} ·{" "}
-                  <span className="tabular-nums">⭐ {w.rating.toFixed(1)}</span> ·{" "}
-                  <span className="tabular-nums">{w.jobsDone}</span> jobs
+                <div className="flex items-center gap-1 truncate text-[12px] text-ink-500">
+                  <span>{w.skill} · {w.locality} ·</span>
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  <span className="tabular-nums">{w.rating.toFixed(1)}</span>
+                  <span>·</span>
+                  <span className="tabular-nums">{w.jobsDone}</span>
+                  <span>jobs</span>
                 </div>
                 <div className="truncate text-[11px] font-medium text-green-700">
                   {w.cooperative}
@@ -192,7 +198,7 @@ function Chip({ label, onClear }: { label: string; onClear: () => void }) {
         onClick={onClear}
         className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-citron-400"
       >
-        ✕
+        <X className="h-3 w-3" strokeWidth={2.2} />
       </button>
     </span>
   );

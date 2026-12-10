@@ -5,6 +5,7 @@
  * a real implementation would notify the safety-desk webhook and show
  * the customer the audit log.
  */
+import { ShieldAlert } from "lucide-react";
 import { Modal } from "@/components/Modal";
 
 export function SOSSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,9 +25,10 @@ export function SOSSheet({ open, onClose }: { open: boolean; onClose: () => void
 
         <a
           href="tel:100"
-          className="block w-full text-center bg-danger-500 text-white text-[14px] font-semibold rounded-full py-3"
+          className="flex w-full items-center justify-center gap-2 bg-danger-500 text-white text-[14px] font-semibold rounded-full py-3"
         >
-          🛡 Call 100 + alert safety desk
+          <ShieldAlert className="h-4 w-4" strokeWidth={2.2} />
+          Call 100 + alert safety desk
         </a>
 
         <div className="text-[11px] text-ink-500 leading-snug px-1">

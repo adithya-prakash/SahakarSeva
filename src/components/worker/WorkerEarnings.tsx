@@ -4,6 +4,7 @@
  * This week / In escrow / Paid out / Welfare (yr) KPIs and recent payout ledger.
  */
 import { useEffect, useState } from "react";
+import { IndianRupee, Clock, Landmark, ShieldCheck, Check } from "lucide-react";
 import { KpiCard } from "@/components/KpiCard";
 import { inr, ago, dateLine } from "@/lib/formatters";
 import type { EarningView } from "@/lib/types";
@@ -45,15 +46,32 @@ export function WorkerEarnings() {
 
       <div className="space-y-6 p-5 sm:p-8">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <KpiCard label="This week" value={inr(week)} hint="After 95% split" tone="green" icon="₹" />
-          <KpiCard label="In escrow" value={inr(escrow)} hint="Released on completion" icon="🕒" />
-          <KpiCard label="Paid out" value={inr(paid)} hint="Total released" tone="default" icon="🏦" />
+          <KpiCard
+            label="This week"
+            value={inr(week)}
+            hint="After 95% split"
+            tone="green"
+            icon={<IndianRupee className="h-3.5 w-3.5" strokeWidth={2.2} />}
+          />
+          <KpiCard
+            label="In escrow"
+            value={inr(escrow)}
+            hint="Released on completion"
+            icon={<Clock className="h-3.5 w-3.5" strokeWidth={2.2} />}
+          />
+          <KpiCard
+            label="Paid out"
+            value={inr(paid)}
+            hint="Total released"
+            tone="default"
+            icon={<Landmark className="h-3.5 w-3.5" strokeWidth={2.2} />}
+          />
           <KpiCard
             label="Welfare (yr)"
             value={inr(welfareYr)}
             hint="Cooperative top-up"
             tone="orange"
-            icon="🛡"
+            icon={<ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.2} />}
           />
         </div>
 
@@ -70,13 +88,17 @@ export function WorkerEarnings() {
               earnings.map((e) => (
                 <div key={e.id} className="flex items-center gap-3.5 px-5 py-4">
                   <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full text-sm ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full ${
                       e.status === "IN_ESCROW"
                         ? "bg-amber-100 text-amber-800"
                         : "bg-citron-400 text-forest-900"
                     }`}
                   >
-                    {e.status === "IN_ESCROW" ? "🕒" : "✓"}
+                    {e.status === "IN_ESCROW" ? (
+                      <Clock className="h-4 w-4" strokeWidth={2} />
+                    ) : (
+                      <Check className="h-4 w-4" strokeWidth={2.5} />
+                    )}
                   </div>
                   <div className="flex-1">
                     <div className="text-[13px] font-semibold text-ink-900">

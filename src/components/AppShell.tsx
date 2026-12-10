@@ -21,6 +21,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Home, Search, ClipboardList, User, Sun, IndianRupee } from "lucide-react";
 import { PhoneFrame } from "@/components/PhoneFrame";
 import { AppBar } from "@/components/AppBar";
 import { BottomTabs, type Tab } from "@/components/BottomTabs";
@@ -45,17 +46,17 @@ import { ActiveJobCard } from "@/components/worker/ActiveJobCard";
 import type { WorkerCard } from "@/lib/types";
 
 const CUSTOMER_TABS: Tab[] = [
-  { key: "home", label: "Home", icon: "🏠" },
-  { key: "browse", label: "Browse", icon: "🔎" },
-  { key: "bookings", label: "Bookings", icon: "📋" },
-  { key: "profile", label: "Profile", icon: "👤" }
+  { key: "home", label: "Home", icon: <Home className="h-4 w-4" strokeWidth={2} /> },
+  { key: "browse", label: "Browse", icon: <Search className="h-4 w-4" strokeWidth={2} /> },
+  { key: "bookings", label: "Bookings", icon: <ClipboardList className="h-4 w-4" strokeWidth={2} /> },
+  { key: "profile", label: "Profile", icon: <User className="h-4 w-4" strokeWidth={2} /> }
 ];
 
 const WORKER_TABS: Tab[] = [
-  { key: "today", label: "Today", icon: "☀" },
-  { key: "jobs", label: "Jobs", icon: "📋" },
-  { key: "earnings", label: "Earnings", icon: "₹" },
-  { key: "profile", label: "Profile", icon: "👤" }
+  { key: "today", label: "Today", icon: <Sun className="h-4 w-4" strokeWidth={2} /> },
+  { key: "jobs", label: "Jobs", icon: <ClipboardList className="h-4 w-4" strokeWidth={2} /> },
+  { key: "earnings", label: "Earnings", icon: <IndianRupee className="h-4 w-4" strokeWidth={2} /> },
+  { key: "profile", label: "Profile", icon: <User className="h-4 w-4" strokeWidth={2} /> }
 ];
 
 type View =

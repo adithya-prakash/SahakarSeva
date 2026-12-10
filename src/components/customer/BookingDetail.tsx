@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Phone, Star } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { StatusStepper } from "@/components/StatusStepper";
@@ -87,9 +88,10 @@ export function BookingDetail({
             </div>
             <a
               href={`tel:${booking.worker.phone}`}
-              className="w-10 h-10 rounded-full bg-green-700 text-white text-lg flex items-center justify-center"
+              aria-label="Call worker"
+              className="w-10 h-10 rounded-full bg-green-700 text-white flex items-center justify-center"
             >
-              📞
+              <Phone className="h-4 w-4" strokeWidth={2} />
             </a>
             <SOSButton onTrigger={onSOS} />
           </div>
@@ -137,9 +139,10 @@ export function BookingDetail({
           {booking.status === "COMPLETED" ? (
             <button
               onClick={onRate}
-              className="w-full bg-orange-500 hover:bg-orange-400 text-white text-[14px] font-semibold rounded-full py-3"
+              className="w-full bg-orange-500 hover:bg-orange-400 text-white text-[14px] font-semibold rounded-full py-3 inline-flex items-center justify-center gap-1.5"
             >
-              ★ Rate this booking
+              <Star className="h-4 w-4 fill-current" />
+              Rate this booking
             </button>
           ) : null}
           {booking.status === "BOOKED" || booking.status === "ACCEPTED" ? (
