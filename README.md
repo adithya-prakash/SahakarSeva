@@ -1,171 +1,88 @@
 # SahakarSeva (SIH)
 
-SahakarSeva is a Next.js demo application for a cooperative service marketplace that connects customers with verified workers. The app presents a mobile-first experience for two roles:
+SahakarSeva is a cooperative-owned digital marketplace for skilled workers where **95% of every booking goes directly to the worker** and **5% funds cooperative operations, verification, and welfare (ESIC & PM-JAY)**. Fair-wage floors are set by local primary cooperative societies—never by surge algorithms.
 
-- Customer: browse workers, place bookings, create service requests, and rate completed jobs
-- Worker: view assigned work, check earnings, manage availability, and track their profile
+## Tech Stack
 
-This project is structured as a prototype/demo app intended for presentation, user testing, and product storytelling.
+- **Next.js 14** (App Router) + **React 18** + **TypeScript**
+- **Tailwind CSS** (Nod-inspired editorial design system: Deep Forest `#063722`, Jade `#0B5E38`, Electric Citron `#D8F54A`, Coral `#EE5630`, Host Grotesk typography)
+- **Lucide React** vector icons
+- **Leaflet + OpenStreetMap** interactive live booking map
+- **Prisma ORM + SQLite** for local persistence
 
-## Tech stack
+---
 
-- Next.js 14
-- React 18
-- TypeScript
-- Prisma ORM
-- SQLite (for local demo database)
-- Tailwind CSS
+## Screenshots
 
-## Project purpose
+### 1. Editorial Landing & Interactive Escrow Hero
+![Landing Hero](docs/screenshots/landing-hero.png)
 
-The app models a cooperative gig/repair ecosystem where:
+### 2. Live Booking & Interactive OpenStreetMap Tracking
+![Live Booking Map](docs/screenshots/live-booking-map.png)
 
-- a customer finds a trusted worker locally
-- the worker is verified through cooperative and safety checks
-- fair wage floors are enforced
-- bookings and service requests are tracked in a streamlined dashboard
-- transactions and worker earnings are represented in a simple escrow-style workflow
+### 3. Worker Earnings & Cooperative Welfare Dashboard
+![Worker Earnings](docs/screenshots/worker-earnings.png)
 
-## Folder structure
+---
 
-```text
-build/
-├── .env                   # database config
-├── next.config.mjs        # Next.js config
-├── package.json           # scripts and dependencies
-├── postcss.config.mjs     # Tailwind PostCSS config
-├── prisma/
-│   ├── schema.prisma      # SQLite data model
-│   └── seed.ts            # demo seed script
-├── src/
-│   ├── app/
-│   │   ├── api/            # REST endpoints for bookings, workers, requests, earnings, etc.
-│   │   ├── globals.css     # app-wide styles
-│   │   ├── layout.tsx      # root layout
-│   │   └── page.tsx        # main app entry
-│   ├── components/
-│   │   ├── customer/       # customer screens and sheets
-│   │   ├── worker/         # worker screens and cards
-│   │   ├── AppBar.tsx
-│   │   ├── AppShell.tsx    # core screen orchestration
-│   │   ├── BottomTabs.tsx
-│   │   ├── Modal.tsx
-│   │   ├── PhoneFrame.tsx
-│   │   └── ...
-│   ├── lib/
-│   │   ├── db.ts           # Prisma client setup
-│   │   ├── fairWageFloors.ts
-│   │   ├── formatters.ts
-│   │   ├── session.ts      # session role/customer/worker selection
-│   │   ├── spotlight.ts
-│   │   └── types.ts
-│   └── ...
-├── tsconfig.json
-├── tailwind.config.ts
-└── node_modules/
-```
+## Walkthrough
 
-## Core app flow
+1. **Landing & Auth Portal (`/`)**
+   - Review the **95% / 5% Cooperative Split** and **Fair-Wage Floor** policy table.
+   - Click the interactive **Electric Citron sphere** (`sahak [95%] r`) to preview instant escrow release.
+   - Use **Enter as Customer**, **Enter as Worker**, or the Login / Sign Up portal to launch the workspace.
 
-The main app is driven by the server page in `src/app/page.tsx`.
+2. **Customer Workspace**
+   - **Home**: View your live booking with an interactive **Leaflet + OpenStreetMap** route map (`You` ↔ `Worker` with locality & ETA), post an open job, browse by 8 skilled trades, or view trusted local workers.
+   - **Browse**: Search and filter verified workers by trade, locality, or cooperative society.
+   - **Bookings**: Track booking status (`BOOKED` → `ACCEPTED` → `IN_PROGRESS` → `COMPLETED`), view the live map, trigger 1-tap SOS, mark jobs completed, and submit 5-star ratings.
+   - **Profile**: View saved addresses, payment methods, and your annual cooperative impact.
 
-- It reads the current session from `src/lib/session.ts`
-- Loads a customer and worker from Prisma
-- Passes the seed data to `AppShell`
-- `AppShell` is the main stateful client component that handles
-  - role switching
-  - bottom-tab navigation
-  - viewing worker and booking detail screens
-  - modal sheets for booking, posting jobs, SOS, and rating
+3. **Worker Workspace**
+   - **Today**: Monitor daily & weekly take-home earnings (after the 95% split), accept or decline incoming job requests with live auto-decline countdowns, and manage active bookings.
+   - **Jobs**: View active jobs and completed work from the last 7 days.
+   - **Earnings**: Inspect weekly totals, funds held in escrow, released payouts, and cooperative welfare top-ups.
+   - **Profile**: View 4-layer verification badges (Aadhaar, DigiLocker, Police, Cooperative Sign-off), welfare enrollment (ESIC, PM-JAY, Pension, Emergency Fund), and availability settings.
 
-This structure keeps the demo fast and easy to present while still using real data from the database.
+---
 
-## Database model
+## Local Setup & Usage
 
-The Prisma schema includes these key entities:
+### Prerequisites
+- **Node.js 18+** and **npm**
 
-- `Customer`
-- `Worker`
-- `Booking`
-- `OpenRequest`
-- `Earning`
-- `Rating`
-- `SpotlightEvent`
-
-The app stores core marketplace and verification data, including worker trust flags, service locality, cooperative identity, safety status, and payout records.
-
-## Available scripts
-
-From the `build/` directory:
-
+### 1. Clone and install dependencies
 ```bash
-npm install
-npm run dev
-```
-
-Other useful commands:
-
-```bash
-npm run build
-npm run start
-npm run lint
-npx prisma db push
-npm run db:seed
-npm run db:reset
-```
-
-## Setup instructions
-
-1. Open a terminal in the `build` folder.
-2. Install dependencies:
-
-```bash
+git clone <your-repo-url>
+cd SIH
 npm install
 ```
 
-3. Ensure the database is initialized:
+### 2. Configure the SQLite database
+Create a `.env` file in the project root:
+```env
+DATABASE_URL="file:./dev.db"
+```
 
+Push the Prisma schema and seed the demo data (1 customer, 8 workers, 3 bookings, 1 open request, 5 earnings, 3 spotlight events):
 ```bash
 npx prisma db push
 npm run db:seed
 ```
 
-4. Run the app:
-
+### 3. Run locally
 ```bash
 npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000) in your browser (or `http://localhost:3001` if port `3000` is in use).
 
-The app will typically run on:
-
-```text
-http://localhost:3000
-```
-
-## API routes
-
-The app includes API endpoints under `src/app/api` for key actions such as:
-
-- `/api/bookings`
-- `/api/bookings/[id]`
-- `/api/requests`
-- `/api/requests/[id]/respond`
-- `/api/workers`
-- `/api/earnings`
-- `/api/me`
-- `/api/rate`
-- `/api/role`
-- `/api/spotlight`
-
-These endpoints support the demo interactions and domain logic behind the user interface.
-
-## Notes for contributors
-
-- The app is built as a presentation prototype rather than a large-scale production backend.
-- SQLite is intentionally lightweight and zero-config for easy local demo runs.
-- Styling is built with Tailwind and mobile UI patterns to mimic a real app experience.
-- Most user-facing flows are implemented as local client state transitions with small API calls for persistence and mutation.
-
-## Summary
-
-SahakarSeva is a polished demo app for a cooperative worker marketplace that emphasizes trust, local service discovery, fair wages, and worker welfare. It is designed for quick onboarding, presentation, and validation of the product concept.
+### Available Scripts
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the production bundle |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run Next.js ESLint checks |
+| `npm run db:push` | Sync Prisma schema to SQLite |
+| `npm run db:seed` | Seed demo data |
+| `npm run db:reset` | Force-reset SQLite database and re-seed |
