@@ -10,6 +10,7 @@ import { IndianRupee, TrendingUp, Star, ShieldCheck } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { KpiCard } from "@/components/KpiCard";
+import { SpeakButton } from "@/components/SpeakButton";
 import { inr, ago } from "@/lib/formatters";
 import type { BookingView, EarningView, RequestView } from "@/lib/types";
 
@@ -169,9 +170,15 @@ export function WorkerToday({
                       {inr(Math.round(active.amount * 0.95))}
                     </span>
                   </div>
-                  <span className="rounded-full bg-citron-400 px-3.5 py-1 text-[12px] font-bold text-forest-900">
-                    Open →
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <SpeakButton
+                      variant="dark"
+                      text={`Active ${active.skill} job in ${active.locality} with ${active.customer.name}. You earn ${Math.round(active.amount * 0.95)} rupees.`}
+                    />
+                    <span className="rounded-full bg-citron-400 px-3.5 py-1 text-[12px] font-bold text-forest-900">
+                      Open →
+                    </span>
+                  </div>
                 </div>
               </button>
             ) : (
@@ -217,15 +224,20 @@ function RequestRow({ request, onResponded }: { request: RequestView; onResponde
 
   return (
     <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-card sm:p-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <Pill tone="citron">{request.skill}</Pill>
-        <span
-          className={`tabular-nums text-[11px] font-semibold ${
-            expiring ? "text-coral-500" : "text-ink-500"
-          }`}
-        >
-          auto-decline in {mins}:{secs.toString().padStart(2, "0")}
-        </span>
+        <div className="flex items-center gap-2">
+          <SpeakButton
+            text={`New ${request.skill} job in ${request.locality} from ${request.customer.name}. Budget ${request.budget} rupees. Window ${request.window}.`}
+          />
+          <span
+            className={`tabular-nums text-[11px] font-semibold ${
+              expiring ? "text-coral-500" : "text-ink-500"
+            }`}
+          >
+            auto-decline in {mins}:{secs.toString().padStart(2, "0")}
+          </span>
+        </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
         <Avatar name={request.customer.name} hue={request.customer.avatarHue} />

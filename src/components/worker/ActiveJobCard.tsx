@@ -14,6 +14,7 @@ import { StatusStepper } from "@/components/StatusStepper";
 import { SplitBar } from "@/components/SplitBar";
 import { Modal } from "@/components/Modal";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
+import { SpeakButton } from "@/components/SpeakButton";
 import { inr, timeOnly, ago } from "@/lib/formatters";
 import type { BookingView } from "@/lib/types";
 
@@ -68,8 +69,13 @@ export function ActiveJobCard({
             <Pill tone="orange">{booking.status.replace("_", " ")}</Pill>
             <span className="text-[10px] text-ink-500">Started {timeOnly(booking.startedAt)}</span>
           </div>
-          <div className="mt-2 text-[16px] font-semibold text-ink-900">
-            {booking.skill} · {booking.locality}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="text-[16px] font-semibold text-ink-900">
+              {booking.skill} · {booking.locality}
+            </div>
+            <SpeakButton
+              text={`Active ${booking.skill} job in ${booking.locality} with ${booking.customer.name}. You earn ${Math.round(booking.amount * 0.95)} rupees.`}
+            />
           </div>
           <div className="mt-3">
             <StatusStepper status={booking.status} />

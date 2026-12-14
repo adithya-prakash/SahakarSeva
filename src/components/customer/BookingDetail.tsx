@@ -14,6 +14,7 @@ import { StatusStepper } from "@/components/StatusStepper";
 import { SplitBar } from "@/components/SplitBar";
 import { SOSButton } from "@/components/SOSButton";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
+import { SpeakButton } from "@/components/SpeakButton";
 import { Modal } from "@/components/Modal";
 import { inr, timeOnly, dateLine } from "@/lib/formatters";
 import type { BookingView, BookingStatus } from "@/lib/types";
@@ -69,8 +70,13 @@ export function BookingDetail({
               Booked {dateLine(booking.createdAt)} · {timeOnly(booking.createdAt)}
             </span>
           </div>
-          <div className="mt-2 text-[16px] font-semibold text-ink-900">
-            {booking.skill} · {booking.locality}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="text-[16px] font-semibold text-ink-900">
+              {booking.skill} · {booking.locality}
+            </div>
+            <SpeakButton
+              text={`${booking.skill} booking in ${booking.locality} with ${booking.worker.name}. Status is ${booking.status.replace("_", " ").toLowerCase()}. Total ${booking.amount} rupees.`}
+            />
           </div>
           <div className="mt-3">
             <StatusStepper status={booking.status} />

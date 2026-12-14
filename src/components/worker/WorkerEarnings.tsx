@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { IndianRupee, Clock, Landmark, ShieldCheck, Check } from "lucide-react";
 import { KpiCard } from "@/components/KpiCard";
+import { SpeakButton } from "@/components/SpeakButton";
 import { inr, ago, dateLine } from "@/lib/formatters";
 import type { EarningView } from "@/lib/types";
 
@@ -36,12 +37,21 @@ export function WorkerEarnings() {
   return (
     <div className="flex-1 overflow-y-auto bg-ink-50">
       <div className="border-b border-ink-100 bg-white px-5 py-6 sm:px-8">
-        <h1 className="text-[28px] font-bold tracking-[-0.035em] text-ink-900 sm:text-[34px]">
-          Earnings &amp; payouts
-        </h1>
-        <p className="mt-1 text-[13px] text-ink-500">
-          95% of every booking is yours. The 5% that stays funds the cooperative.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[28px] font-bold tracking-[-0.035em] text-ink-900 sm:text-[34px]">
+              Earnings &amp; payouts
+            </h1>
+            <p className="mt-1 text-[13px] text-ink-500">
+              95% of every booking is yours. The 5% that stays funds the cooperative.
+            </p>
+          </div>
+          <SpeakButton
+            variant="citron"
+            label="Hear summary"
+            text={`This week you earned ${week} rupees after the 95 percent split. ${escrow} rupees is in escrow, and ${paid} rupees has been paid out.`}
+          />
+        </div>
       </div>
 
       <div className="space-y-6 p-5 sm:p-8">
