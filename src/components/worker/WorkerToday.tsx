@@ -149,9 +149,17 @@ export function WorkerToday({
           <div className="lg:col-span-5">
             <div className="mb-3 text-[14px] font-bold text-ink-900">Active job</div>
             {active ? (
-              <button
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => onBooking(active.id)}
-                className="w-full rounded-3xl bg-forest-900 p-5 text-left text-white shadow-elevated transition hover:bg-forest-800 sm:p-6"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onBooking(active.id);
+                  }
+                }}
+                className="w-full cursor-pointer rounded-3xl bg-forest-900 p-5 text-left text-white shadow-elevated transition hover:bg-forest-800 sm:p-6"
               >
                 <div className="flex items-center justify-between">
                   <Pill tone="citron">Active</Pill>
@@ -180,7 +188,7 @@ export function WorkerToday({
                     </span>
                   </div>
                 </div>
-              </button>
+              </div>
             ) : (
               <div className="rounded-3xl border border-ink-100 bg-white p-8 text-center text-[13px] text-ink-500 shadow-card">
                 No active booking at the moment.
