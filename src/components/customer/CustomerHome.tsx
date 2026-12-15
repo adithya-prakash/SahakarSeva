@@ -23,6 +23,7 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { Pill } from "@/components/Pill";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
+import { VoiceBookCard } from "@/components/customer/VoiceBookCard";
 import { TRADES } from "@/lib/fairWageFloors";
 import { inr } from "@/lib/formatters";
 import type { BookingView, WorkerCard } from "@/lib/types";
@@ -156,6 +157,9 @@ export function CustomerHome({
               </div>
             </div>
           ) : null}
+
+          {/* Voice Auto-Book Card */}
+          <VoiceBookCard onBooked={(id) => onBooking(id)} />
 
           {/* Primary Action Cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
