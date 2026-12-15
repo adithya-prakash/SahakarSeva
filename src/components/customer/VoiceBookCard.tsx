@@ -90,8 +90,8 @@ export function VoiceBookCard({
     }
   }
 
-  async function submitText(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitText(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!textInput.trim() || processing) return;
     setProcessing(true);
     setError(null);
@@ -169,7 +169,8 @@ export function VoiceBookCard({
           className="flex-1 rounded-full border border-ink-200 bg-ink-50 px-4 py-2 text-[12px] text-ink-900 placeholder-ink-500 focus:border-green-700 focus:bg-white focus:outline-none"
         />
         <button
-          type="submit"
+          type="button"
+          onClick={() => void submitText()}
           disabled={processing || !textInput.trim()}
           aria-label="Auto-book from text"
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-700 text-white transition hover:bg-green-600 disabled:opacity-40"
