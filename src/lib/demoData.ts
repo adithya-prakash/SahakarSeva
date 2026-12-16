@@ -436,7 +436,7 @@ const demoSpotlightEvents: DemoSpotlightEvent[] = [
   { id: "spot-003", workerId: "wrk-sita", delta: 4, reason: "REFERRAL", createdAt: new Date(now - 1000 * 60 * 60 * 24 * 6) }
 ];
 
-export const demoData = {
+const initialDemoData = {
   customer: demoCustomers,
   worker: demoWorkers,
   booking: demoBookings,
@@ -445,6 +445,13 @@ export const demoData = {
   rating: demoRatings,
   spotlightEvent: demoSpotlightEvents
 };
+
+const globalForDemo = globalThis as unknown as {
+  __sahakarDemoData?: typeof initialDemoData;
+};
+
+export const demoData =
+  globalForDemo.__sahakarDemoData ?? (globalForDemo.__sahakarDemoData = initialDemoData);
 
 function applySelect<T extends Record<string, any>>(record: T, select?: Record<string, any> | null) {
   if (!select) return record;

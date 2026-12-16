@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { readSession } from "@/lib/session";
+import { DEFAULT_CUSTOMER_ID, DEFAULT_WORKER_ID, readSession } from "@/lib/session";
 import { AuthGate } from "@/components/AuthGate";
 
 /* Single-page app.
@@ -13,10 +13,17 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const s = readSession();
-  const [customer, worker] = await Promise.all([
+  let [customer, worker] = await Promise.all([
     prisma.customer.findUnique({ where: { id: s.customerId } }),
     prisma.worker.findUnique({ where: { id: s.workerId } })
   ]);
+
+  if (!customer) {
+    customer = await prisma.customer.findUnique({ where: { id: DEFAULT_CUSTOMER_ID } });
+  }
+  if (!worker) {
+    worker = await prisma.worker.findUnique({ where: { id: DEFAULT_WORKER_ID } });
+  }
 
   if (!customer || !worker) {
     return (
