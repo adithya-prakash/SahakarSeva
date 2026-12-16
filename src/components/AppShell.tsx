@@ -71,7 +71,8 @@ type View =
 export function AppShell({
   session,
   customer,
-  worker
+  worker,
+  onSignOut
 }: {
   session: { role: "customer" | "worker"; customerId: string; workerId: string };
   customer: {
@@ -107,6 +108,7 @@ export function AppShell({
     serviceRadiusKm: number;
     voiceLanguage: string;
   };
+  onSignOut?: () => void;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<string>("home");
@@ -227,6 +229,7 @@ export function AppShell({
         role={session.role}
         name={session.role === "customer" ? customer.name : worker.name}
         subtitle={session.role === "customer" ? undefined : worker.cooperative}
+        onSignOut={onSignOut}
       />
       <div className="w-full border-b border-ink-100 bg-white">
         <div className="w-full max-w-screen-xl mx-auto">

@@ -27,32 +27,31 @@ export function WorkerToday({
 }) {
   const router = useRouter();
   const [requests, setRequests] = useState<RequestView[]>([]);
+  const [pendingBookings, setPendingBookings] = useState<BookingView[]>([]);
   const [active, setActive] = useState<BookingView | null>(null);
   const [earnings, setEarnings] = useState<EarningView[]>([]);
 
+  const load = async () => {
+    const [req, bk, er] = await Promise.all([
+      fetch("/api/requests").then((r) => r.json()),
+      fetch("/api/bookings").then((r) => r.json()),
+      fetch("/api/earnings").then((r) => r.json())
+    ]);
+    setRequests(
+      (req.requests as any[]).filter((r) => r.status === "PENDING") as RequestView[]
+    );
+    const allBookings = bk.bookings as BookingView[];
+    setPendingBookings(allBookings.filter((b) => b.status === "BOOKED"));
+    setActive(
+      allBookings.find((b) => b.status === "IN_PROGRESS" || b.status === "ACCEPTED") ?? null
+    );
+    setEarnings(er.earnings as EarningView[]);
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      const [req, bk, er] = await Promise.all([
-        fetch("/api/requests").then((r) => r.json()),
-        fetch("/api/bookings").then((r) => r.json()),
-        fetch("/api/earnings").then((r) => r.json())
-      ]);
-      if (cancelled) return;
-      setRequests(
-        (req.requests as any[]).filter((r) => r.status === "PENDING") as RequestView[]
-      );
-      setActive(
-        (bk.bookings as BookingView[]).find(
-          (b) => b.status === "IN_PROGRESS" || b.status === "ACCEPTED" || b.status === "BOOKED"
-        ) ?? null
-      );
-      setEarnings(er.earnings as EarningView[]);
-    };
     load();
     const t = setInterval(load, 8000);
     return () => {
-      cancelled = true;
       clearInterval(t);
     };
   }, []);
@@ -120,21 +119,34 @@ export function WorkerToday({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* New job requests */}
+          {/* New job requests (OpenRequests + direct BOOKED bookings) */}
           <div className="lg:col-span-7">
             <div className="mb-3 flex items-center justify-between">
               <div className="text-[14px] font-bold text-ink-900">New job requests</div>
               <span className="tabular-nums text-[11px] font-medium text-ink-500">
-                {requests.length} open
+                {requests.length + pendingBookings.length} open
               </span>
             </div>
-            {requests.length > 0 ? (
+            {requests.length + pendingBookings.length > 0 ? (
               <div className="space-y-3">
+                {pendingBookings.map((b) => (
+                  <DirectBookingRequestRow
+                    key={b.id}
+                    booking={b}
+                    onResponded={() => {
+                      void load();
+                      router.refresh();
+                    }}
+                  />
+                ))}
                 {requests.map((r) => (
                   <RequestRow
                     key={r.id}
                     request={r}
-                    onResponded={() => router.refresh()}
+                    onResponded={() => {
+                      void load();
+                      router.refresh();
+                    }}
                   />
                 ))}
               </div>
@@ -266,6 +278,79 @@ function RequestRow({ request, onResponded }: { request: RequestView; onResponde
         <button
           disabled={busy}
           onClick={() => respond("decline")}
+          className="rounded-full border border-ink-200 bg-white py-2 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50 disabled:opacity-60"
+        >
+          Decline
+        </button>
+        <button
+          disabled={busy}
+          onClick={() => respond("accept")}
+          className="rounded-full bg-green-700 py-2 text-[12px] font-semibold text-white transition hover:bg-green-600 disabled:opacity-60"
+        >
+          Accept job
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
+function DirectBookingRequestRow({
+  booking,
+  onResponded
+}: {
+  booking: BookingView;
+  onResponded: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  async function respond(action: "accept" | "cancel") {
+    setBusy(true);
+    await fetch(`/api/bookings/${booking.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action })
+    });
+    setBusy(false);
+    onResponded();
+  }
+
+  return (
+    <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-card sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Pill tone="citron">{booking.skill}</Pill>
+          <Pill tone="green">Direct gig</Pill>
+        </div>
+        <div className="flex items-center gap-2">
+          <SpeakButton
+            text={`Direct ${booking.skill} request in ${booking.locality} from ${booking.customer.name}. You earn ${Math.round(booking.amount * 0.95)} rupees.`}
+          />
+          <span className="tabular-nums text-[11px] font-medium text-ink-500">
+            {ago(booking.createdAt)}
+          </span>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <Avatar name={booking.customer.name} hue={booking.customer.avatarHue} />
+        <div className="min-w-0 flex-1">
+          <div className="text-[14px] font-bold text-ink-900">{booking.customer.name}</div>
+          <div className="text-[12px] text-ink-500">
+            {booking.locality}
+            {booking.notes ? ` · ${booking.notes}` : ""}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="tabular-nums text-[16px] font-bold text-ink-900">
+            {inr(Math.round(booking.amount * 0.95))}
+          </div>
+          <div className="text-[10px] text-ink-500">95% payout</div>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <button
+          disabled={busy}
+          onClick={() => respond("cancel")}
           className="rounded-full border border-ink-200 bg-white py-2 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50 disabled:opacity-60"
         >
           Decline

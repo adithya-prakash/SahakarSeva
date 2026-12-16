@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/db";
 import { readSession } from "@/lib/session";
-import { AppShell } from "@/components/AppShell";
 import { AuthGate } from "@/components/AuthGate";
 
 /* Single-page app.
@@ -33,43 +32,41 @@ export default async function HomePage() {
   }
 
   return (
-    <AuthGate>
-      <AppShell
-        session={{ role: s.role, customerId: s.customerId, workerId: s.workerId }}
-        customer={{
-          name: customer.name,
-          phone: customer.phone,
-          avatarHue: customer.avatarHue,
-          addresses: customer.addresses
-        }}
-        worker={{
-          id: worker.id,
-          name: worker.name,
-          phone: worker.phone,
-          avatarHue: worker.avatarHue,
-          skill: worker.skill,
-          locality: worker.locality,
-          rating: worker.rating,
-          jobsDone: worker.jobsDone,
-          standardRate: worker.standardRate,
-          cooperative: worker.cooperative,
-          bio: worker.bio,
-          spotlightPoints: worker.spotlightPoints,
-          spotlightBoosts: worker.spotlightBoosts,
-          aadhaarOk: worker.aadhaarOk,
-          digilockerOk: worker.digilockerOk,
-          policeOk: worker.policeOk,
-          coopSignoffOk: worker.coopSignoffOk,
-          esicOk: worker.esicOk,
-          pmjayOk: worker.pmjayOk,
-          pensionOk: worker.pensionOk,
-          emergencyOk: worker.emergencyOk,
-          availabilityFrom: worker.availabilityFrom,
-          availabilityTo: worker.availabilityTo,
-          serviceRadiusKm: worker.serviceRadiusKm,
-          voiceLanguage: worker.voiceLanguage
-        }}
-      />
-    </AuthGate>
+    <AuthGate
+      session={{ role: s.role, customerId: s.customerId, workerId: s.workerId }}
+      customer={{
+        name: customer.name,
+        phone: customer.phone,
+        avatarHue: customer.avatarHue,
+        addresses: customer.addresses
+      }}
+      worker={{
+        id: worker.id,
+        name: worker.name,
+        phone: worker.phone,
+        avatarHue: worker.avatarHue,
+        skill: worker.skill,
+        locality: worker.locality,
+        rating: worker.rating,
+        jobsDone: worker.jobsDone,
+        standardRate: worker.standardRate,
+        cooperative: worker.cooperative,
+        bio: worker.bio,
+        spotlightPoints: worker.spotlightPoints,
+        spotlightBoosts: worker.spotlightBoosts,
+        aadhaarOk: worker.aadhaarOk,
+        digilockerOk: worker.digilockerOk,
+        policeOk: worker.policeOk,
+        coopSignoffOk: worker.coopSignoffOk,
+        esicOk: worker.esicOk,
+        pmjayOk: worker.pmjayOk,
+        pensionOk: worker.pensionOk,
+        emergencyOk: worker.emergencyOk,
+        availabilityFrom: worker.availabilityFrom,
+        availabilityTo: worker.availabilityTo,
+        serviceRadiusKm: worker.serviceRadiusKm,
+        voiceLanguage: worker.voiceLanguage
+      }}
+    />
   );
 }

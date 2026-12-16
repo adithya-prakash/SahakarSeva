@@ -1,10 +1,25 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { TRADES } from "@/lib/fairWageFloors";
 import type { Role } from "@/lib/session";
 
 type AuthMode = "login" | "signup";
+
+type AccountLists = {
+  customers: Array<{ id: string; name: string; phone: string; email: string | null }>;
+  workers: Array<{ id: string; name: string; phone: string; skill: string; locality: string }>;
+};
+
+const LOCALITIES = [
+  "Indiranagar",
+  "Koramangala",
+  "HSR Layout",
+  "Jayanagar",
+  "Whitefield",
+  "Malleswaram"
+];
 
 const POLICY_ROWS = [
   { trade: "Electrician", rule: "₹350 / visit minimum · 95% to worker" },
@@ -22,11 +37,22 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [workerSkill, setWorkerSkill] = useState<string>("Electrician");
+  const [workerLocality, setWorkerLocality] = useState<string>("Indiranagar");
+  const [accounts, setAccounts] = useState<AccountLists>({ customers: [], workers: [] });
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [heroApproved, setHeroApproved] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth")
+      .then((r) => r.json())
+      .then((d) => setAccounts(d as AccountLists))
+      .catch(() => {});
+  }, []);
 
   async function enterAs(targetRole: Role) {
     setPending(true);
@@ -35,7 +61,11 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
       const response = await fetch("/api/role", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role: targetRole })
+        body: JSON.stringify({
+          role: targetRole,
+          customerId: "cust-priya",
+          workerId: "wrk-sita"
+        })
       });
       if (!response.ok) {
         throw new Error("Unable to start the demo session.");
@@ -58,7 +88,32 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
       return;
     }
 
-    await enterAs(role);
+    setPending(true);
+    try {
+      const response = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          role,
+          fullName: fullName.trim(),
+          identity: identity.trim(),
+          accountId: mode === "login" && selectedAccountId ? selectedAccountId : undefined,
+          skill: workerSkill,
+          locality: workerLocality
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to authenticate.");
+      }
+      router.refresh();
+      onContinue();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Something went wrong.");
+    } finally {
+      setPending(false);
+    }
   }
 
   function changeMode(nextMode: AuthMode) {
@@ -430,20 +485,96 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
               </div>
 
               <form onSubmit={submit} className="mt-5 space-y-4">
+                {mode === "login" ? (
+                  <div>
+                    <label
+                      htmlFor="quick-account"
+                      className="mb-1.5 block text-[12px] font-semibold text-ink-900"
+                    >
+                      Quick-select {role} account
+                    </label>
+                    <select
+                      id="quick-account"
+                      value={selectedAccountId}
+                      onChange={(e) => setSelectedAccountId(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-ink-200 bg-white px-3 text-[13px] text-ink-900 focus:border-green-700 focus:outline-none"
+                    >
+                      <option value="">Type phone / email below, or pick an account…</option>
+                      {role === "customer"
+                        ? accounts.customers.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name} ({c.phone})
+                            </option>
+                          ))
+                        : accounts.workers.map((w) => (
+                            <option key={w.id} value={w.id}>
+                              {w.name} — {w.skill} ({w.locality})
+                            </option>
+                          ))}
+                    </select>
+                  </div>
+                ) : null}
+
                 {mode === "signup" ? (
-                  <FormField label="Full Name" htmlFor="full-name">
-                    <InputWithIcon icon={<PersonIcon />}>
-                      <input
-                        id="full-name"
-                        autoComplete="name"
-                        required
-                        value={fullName}
-                        onChange={(event) => setFullName(event.target.value)}
-                        placeholder="Enter your full name"
-                        className="auth-input"
-                      />
-                    </InputWithIcon>
-                  </FormField>
+                  <>
+                    <FormField label="Full Name" htmlFor="full-name">
+                      <InputWithIcon icon={<PersonIcon />}>
+                        <input
+                          id="full-name"
+                          autoComplete="name"
+                          required
+                          value={fullName}
+                          onChange={(event) => setFullName(event.target.value)}
+                          placeholder="Enter your full name"
+                          className="auth-input"
+                        />
+                      </InputWithIcon>
+                    </FormField>
+                    {role === "worker" ? (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label
+                            htmlFor="worker-skill"
+                            className="mb-1.5 block text-[12px] font-semibold text-ink-900"
+                          >
+                            Trade
+                          </label>
+                          <select
+                            id="worker-skill"
+                            value={workerSkill}
+                            onChange={(e) => setWorkerSkill(e.target.value)}
+                            className="h-10 w-full rounded-xl border border-ink-200 bg-white px-2.5 text-[12px] text-ink-900"
+                          >
+                            {TRADES.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="worker-locality"
+                            className="mb-1.5 block text-[12px] font-semibold text-ink-900"
+                          >
+                            Locality
+                          </label>
+                          <select
+                            id="worker-locality"
+                            value={workerLocality}
+                            onChange={(e) => setWorkerLocality(e.target.value)}
+                            className="h-10 w-full rounded-xl border border-ink-200 bg-white px-2.5 text-[12px] text-ink-900"
+                          >
+                            {LOCALITIES.map((l) => (
+                              <option key={l} value={l}>
+                                {l}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    ) : null}
+                  </>
                 ) : null}
 
                 <FormField label="Phone Number or Email" htmlFor="identity">
@@ -451,7 +582,7 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
                     <input
                       id="identity"
                       autoComplete="username"
-                      required
+                      required={mode === "signup" || !selectedAccountId}
                       value={identity}
                       onChange={(event) => setIdentity(event.target.value)}
                       placeholder="Enter phone number or email"
@@ -466,8 +597,8 @@ export function AuthScreen({ onContinue }: { onContinue: () => void }) {
                       id="password"
                       type={showPassword ? "text" : "password"}
                       autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                      minLength={8}
-                      required
+                      minLength={selectedAccountId && mode === "login" ? undefined : 8}
+                      required={mode === "signup" || !selectedAccountId}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       placeholder="Enter your password"

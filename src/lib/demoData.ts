@@ -512,11 +512,23 @@ export const demoPrisma = {
       const item = demoData.customer.find((c) => c.id === where.id) ?? null;
       return item ? { ...item } : null;
     },
-    findMany: async ({ where, orderBy, select }: { where?: any; orderBy?: any; select?: any }) => {
+    findMany: async ({ where, orderBy, select }: { where?: any; orderBy?: any; select?: any } = {}) => {
       let items = [...demoData.customer];
       if (where?.id) items = items.filter((item) => item.id === where.id);
       items = sortResults(items, orderBy);
       return items.map((item) => applySelect(item, select));
+    },
+    create: async ({ data }: { data: any }) => {
+      const created = {
+        id: `cust-${Date.now()}`,
+        avatarHue: 180,
+        verified: true,
+        addresses: "[]",
+        createdAt: new Date(),
+        ...data
+      };
+      demoData.customer.push(created);
+      return { ...created };
     }
   },
   worker: {
@@ -524,9 +536,10 @@ export const demoPrisma = {
       const item = demoData.worker.find((w) => w.id === where.id) ?? null;
       return item ? { ...item } : null;
     },
-    findMany: async ({ where, orderBy, select }: { where?: any; orderBy?: any; select?: any }) => {
+    findMany: async ({ where, orderBy, select }: { where?: any; orderBy?: any; select?: any } = {}) => {
       let items = [...demoData.worker];
       if (where?.id) items = items.filter((item) => item.id === where.id);
+      if (where?.skill) items = items.filter((item) => item.skill === where.skill);
       if (where?.OR) {
         items = items.filter((item) => {
           return where.OR.some((rule: any) => {
@@ -538,6 +551,33 @@ export const demoPrisma = {
       }
       items = sortResults(items, orderBy);
       return items.map((item) => applySelect(item, select));
+    },
+    create: async ({ data }: { data: any }) => {
+      const created = {
+        id: `wrk-${Date.now()}`,
+        avatarHue: 150,
+        rating: 4.8,
+        jobsDone: 0,
+        standardRate: 350,
+        joinedAt: new Date(),
+        aadhaarOk: true,
+        digilockerOk: true,
+        policeOk: true,
+        coopSignoffOk: true,
+        esicOk: true,
+        pmjayOk: true,
+        pensionOk: true,
+        emergencyOk: true,
+        spotlightPoints: 12,
+        spotlightBoosts: 0,
+        availabilityFrom: "08:00",
+        availabilityTo: "20:00",
+        serviceRadiusKm: 6,
+        voiceLanguage: "Kannada",
+        ...data
+      };
+      demoData.worker.push(created);
+      return { ...created };
     },
     update: async ({ where, data }: { where: any; data: any }) => {
       const index = demoData.worker.findIndex((w) => w.id === where.id);

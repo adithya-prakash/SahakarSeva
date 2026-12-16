@@ -36,6 +36,8 @@ export function PostJobSheet({
   const [budget, setBudget] = useState<number>(220);
   const [window, setWindow] = useState<string>(WINDOWS[0]);
   const [notes, setNotes] = useState<string>("");
+  const [targetWorkerId, setTargetWorkerId] = useState<string>("");
+  const [workers, setWorkers] = useState<Array<{ id: string; name: string; skill: string; locality: string }>>([]);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -45,6 +47,11 @@ export function PostJobSheet({
       setBudget(getFloor("Domestic Help", defaultLocality));
       setWindow(WINDOWS[0]);
       setNotes("");
+      setTargetWorkerId("");
+      fetch("/api/workers")
+        .then((r) => r.json())
+        .then((d) => setWorkers(d.workers ?? []))
+        .catch(() => {});
     }
   }, [open, defaultLocality]);
 
@@ -57,7 +64,14 @@ export function PostJobSheet({
     const res = await fetch("/api/requests", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ skill, locality, budget, window, notes })
+      body: JSON.stringify({
+        skill,
+        locality,
+        budget,
+        window,
+        notes,
+        workerId: targetWorkerId || undefined
+      })
     });
     setSubmitting(false);
     if (res.ok) {
@@ -108,6 +122,24 @@ export function PostJobSheet({
               </button>
             ))}
           </div>
+        </div>
+
+        <div>
+          <div className="text-[11px] font-semibold text-ink-500 uppercase tracking-wider mb-1.5">
+            Send to worker (optional)
+          </div>
+          <select
+            value={targetWorkerId}
+            onChange={(e) => setTargetWorkerId(e.target.value)}
+            className="w-full text-[12px] rounded-xl border border-ink-100 bg-white px-3 py-2.5 text-ink-900"
+          >
+            <option value="">Open to all verified workers</option>
+            {workers.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name} — {w.skill} ({w.locality})
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

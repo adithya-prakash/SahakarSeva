@@ -6,14 +6,16 @@
  */
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { LogOut } from "lucide-react";
 
 export type AppBarProps = {
   role: "customer" | "worker";
   name: string;
   subtitle?: string;
+  onSignOut?: () => void;
 };
 
-export function AppBar({ role, name, subtitle }: AppBarProps) {
+export function AppBar({ role, name, subtitle, onSignOut }: AppBarProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -51,19 +53,32 @@ export function AppBar({ role, name, subtitle }: AppBarProps) {
             </div>
           </div>
         </div>
-        <button
-          onClick={onSwitch}
-          disabled={pending}
-          className="flex items-center gap-2 rounded-full bg-citron-400 px-3.5 py-1.5 text-[12px] font-bold text-forest-900 transition hover:bg-citron-300 active:scale-[0.98] disabled:opacity-60"
-          aria-label="Switch role"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-forest-900" />
-          {pending
-            ? "Switching…"
-            : role === "customer"
-            ? "Switch to Worker"
-            : "Switch to Customer"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onSwitch}
+            disabled={pending}
+            className="flex items-center gap-2 rounded-full bg-citron-400 px-3.5 py-1.5 text-[12px] font-bold text-forest-900 transition hover:bg-citron-300 active:scale-[0.98] disabled:opacity-60"
+            aria-label="Switch role"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-forest-900" />
+            {pending
+              ? "Switching…"
+              : role === "customer"
+              ? "Switch to Worker"
+              : "Switch to Customer"}
+          </button>
+          {onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              title="Switch account / Sign out"
+              className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/20"
+            >
+              <LogOut className="h-3.5 w-3.5" strokeWidth={2} />
+              <span className="hidden sm:inline">Accounts</span>
+            </button>
+          ) : null}
+        </div>
       </div>
     </header>
   );
